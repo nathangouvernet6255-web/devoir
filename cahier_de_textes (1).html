@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon cahier de textes</title>
+<style>
+:root{--blue:#3568e8;--blue2:#244fc1;--ink:#17233d;--muted:#71809b;--bg:#f3f6fc;--line:#e5eaf4;--white:#fff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#2857d8,#6d8df4);color:white;padding:28px 20px 34px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:#ffffff25;display:grid;place-items:center;font-size:26px}
+h1{font-size:clamp(23px,4vw,32px);margin:0}.subtitle{margin:6px 0 0;color:#e4eaff}
+main{max-width:1100px;margin:-15px auto 40px;padding:0 18px}.tabs{display:flex;gap:9px;margin:0 0 15px;flex-wrap:wrap}
+.tab{background:#e8edfa;color:#4b5c7d;padding:12px 17px}
+.tab.active{background:var(--blue);color:white;box-shadow:0 5px 14px #3568e833}
+.layout{display:block}
+.formpanel,.findpanel{max-width:900px;margin:0 auto}
+.formpanel{padding:28px}
+.formpanel #title{font-size:17px;padding:15px}
+.formpanel textarea{min-height:300px;padding:18px;font-size:15px;line-height:1.65;background:linear-gradient(white,white) padding-box}
+.formpanel .field:has(textarea){margin-top:18px}
+.paper-label{display:flex;justify-content:space-between;align-items:center}
+.paper-hint{font-size:11px;color:#8a96aa;font-weight:500}
+.homework{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.homework:hover{transform:translateY(-1px);box-shadow:0 6px 18px #263d6b12}
+.hwbody{cursor:pointer}
+[hidden]{display:none!important}
+.detail-overlay{position:fixed;inset:0;z-index:20;background:#101a31a8;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.detail-sheet{width:min(850px,100%);min-height:520px;max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:clamp(22px,5vw,55px);box-shadow:0 24px 80px #101a3150}
+.detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:35px}
+.detail-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#71809b}
+.detail-subjects{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.detail-subjects span{background:#edf2ff;color:#315bc7;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:800}
+.detail-title{font-size:clamp(24px,4vw,34px);line-height:1.25;margin:0 0 12px}
+.detail-date{font-size:14px;color:#71809b}
+.detail-rule{height:2px;background:#e8edf5;margin:25px 0}
+.detail-sheet h3{font-size:15px;margin-bottom:12px}
+.detail-description{white-space:pre-wrap;overflow-wrap:anywhere;min-height:190px;font-size:16px;line-height:1.8;color:#35435d}
+.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:35px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:600px){.detail-overlay{padding:8px}.detail-sheet{max-height:96vh;padding:22px}.formpanel{padding:18px}}
+@media print{.detail-overlay{display:none!important}}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 8px 24px #263d6b0b}
+h2{font-size:18px;margin:0 0 17px}.field{margin-bottom:13px}label{display:block;font-size:13px;font-weight:700;color:#53627d;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dce3f0;border-radius:11px;padding:11px 12px;font:inherit;color:var(--ink);background:white;outline:none}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;border:1px solid #dce3f0;border-radius:12px;max-height:190px;overflow:auto}
+.subjects label{display:flex;align-items:center;gap:7px;margin:0;padding:6px;border-radius:8px;background:#f7f9fe;font-size:12px;font-weight:600;color:#40506d}
+.subjects input{width:16px;height:16px;margin:0;accent-color:var(--blue);flex-shrink:0}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3568e81a}textarea{resize:vertical;min-height:86px}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%}.primary:hover{background:var(--blue2)}
+.secondary{background:#edf2ff;color:#2d55bd}.danger{background:#fff0f0;color:#c34444}.small{padding:7px 10px;font-size:12px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{flex:1;min-width:170px}
+.datebar{display:flex;gap:10px;align-items:center;margin-bottom:17px}.datebar input{max-width:190px}
+.daytitle{font-size:20px;font-weight:800;margin:0 0 4px}.hint{font-size:13px;color:var(--muted);margin:0 0 17px}
+.homework{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px;display:flex;gap:12px;align-items:flex-start}
+.homework.done{background:#f7fbf9;opacity:.78}.check{width:21px;height:21px;accent-color:var(--green);margin-top:2px;flex-shrink:0}
+.hwbody{flex:1;min-width:0}.subject{display:inline-block;background:#edf2ff;color:#315bc7;font-size:11px;font-weight:800;border-radius:20px;padding:4px 8px;margin-bottom:7px}
+.hwtitle{font-weight:750;margin:0 0 5px;overflow-wrap:anywhere}.hwdesc{font-size:14px;color:#596780;white-space:pre-wrap;overflow-wrap:anywhere}
+.hwfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.status{font-size:12px;color:var(--green);font-weight:700}.actions{display:flex;gap:6px}
+.empty{text-align:center;padding:35px 12px;color:var(--muted)}.empty .emoji{font-size:36px;margin-bottom:10px}
+.stats{display:flex;gap:9px;margin:0 0 17px}.stat{background:#f5f7fc;border-radius:12px;padding:10px 13px;flex:1}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+.footer{text-align:center;color:#8a96aa;font-size:12px;margin:22px}
+@media(max-width:780px){.top{align-items:flex-start}.datebar{flex-wrap:wrap}.datebar input{max-width:none;flex:1}}
+@media print{.tabs{display:none!important}body{background:white}header{background:white;color:#17233d;padding:10px 0}.subtitle{color:#555}main{margin:0 auto}.layout{display:block}.formpanel,.toolbar,.datebar button,.actions,.check{display:none!important}.panel{box-shadow:none;border:0;padding:8px}.homework{break-inside:avoid}.footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">📚</div><div><h1>Mon cahier de textes</h1><p class="subtitle">Tous tes devoirs bien rangés, jour après jour.</p></div></div><div>✏️</div></div></header>
+<main>
+<nav class="tabs" aria-label="Navigation du cahier">
+<button type="button" class="tab active" id="tabAdd">➕ Créer un devoir</button>
+<button type="button" class="tab" id="tabFind">📚 Retrouver les devoirs</button>
+</nav>
+<div class="layout">
+<section class="panel formpanel" id="addPanel">
+<h2 id="formTitle">➕ Ajouter un devoir</h2>
+<p class="hint">Écris les consignes dans ta grande feuille, comme dans un document Word.</p>
+<form id="homeworkForm">
+<div class="field"><label>Matières (tu peux en choisir plusieurs)</label><div class="subjects" id="subjects">
+<label><input type="checkbox" value="Français"> Français</label>
+<label><input type="checkbox" value="Mathématiques"> Mathématiques</label>
+<label><input type="checkbox" value="Histoire-Géographie"> Histoire-Géographie</label>
+<label><input type="checkbox" value="Anglais"> Anglais</label>
+<label><input type="checkbox" value="Espagnol"> Espagnol</label>
+<label><input type="checkbox" value="Sciences"> Sciences</label>
+<label><input type="checkbox" value="Physique-Chimie"> Physique-Chimie</label>
+<label><input type="checkbox" value="SVT"> SVT</label>
+<label><input type="checkbox" value="Technologie"> Technologie</label>
+<label><input type="checkbox" value="Arts plastiques"> Arts plastiques</label>
+<label><input type="checkbox" value="Musique"> Musique</label>
+<label><input type="checkbox" value="EPS"> EPS</label>
+<label><input type="checkbox" value="Autre"> Autre</label>
+</div></div>
+<div class="field"><label for="title">Titre du devoir / ce qu'il faut faire</label><input id="title" maxlength="160" placeholder="Ex. Apprendre la leçon 3 et faire les exercices" required></div>
+<div class="field"><div class="paper-label"><label for="details">Description et consignes</label><span class="paper-hint">FEUILLE DE TRAVAIL</span></div><textarea id="details" maxlength="5000" placeholder="Écris ici toutes les consignes du professeur…&#10;&#10;• Ce qu'il faut apprendre&#10;• Les exercices à faire&#10;• Les pages à relire&#10;• Le matériel à apporter"></textarea></div>
+<div class="field"><label for="dueDate">À faire pour le</label><input id="dueDate" type="date" required></div>
+<button class="primary" id="saveBtn" type="submit">Enregistrer le devoir</button>
+<button class="secondary" id="cancelEdit" type="button" style="display:none;width:100%;margin-top:8px">Annuler la modification</button>
+</form>
+</section>
+<section class="panel findpanel" id="findPanel" hidden>
+<h2>🗓️ Retrouver les devoirs</h2>
+<div class="toolbar"><input id="search" type="search" placeholder="Rechercher un devoir, une matière…"><button class="secondary" id="allBtn" type="button">Tout voir</button><button class="secondary" type="button" onclick="window.print()">🖨️ Imprimer</button></div>
+<div class="datebar"><label for="filterDate" style="margin:0">Choisir un jour :</label><input id="filterDate" type="date"><button class="secondary" id="todayBtn" type="button">Aujourd'hui</button></div>
+<div class="stats"><div class="stat"><strong id="totalCount">0</strong><span>DEVOIRS</span></div><div class="stat"><strong id="todoCount">0</strong><span>À FAIRE</span></div><div class="stat"><strong id="doneCount">0</strong><span>TERMINÉS</span></div></div>
+<p class="daytitle" id="dayTitle">Les devoirs</p><p class="hint" id="dayHint">Sélectionne une date ou affiche tous les devoirs.</p>
+<div id="list"></div>
+</section>
+</div>
+<div class="detail-overlay" id="detailOverlay" hidden>
+ <article class="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail-top"><span class="detail-kicker">📄 FEUILLE DE DEVOIRS</span><button type="button" class="secondary small" id="closeDetail">✕ Fermer</button></div>
+  <div id="detailSubjects" class="detail-subjects"></div>
+  <h2 id="detailTitle" class="detail-title"></h2>
+  <div class="detail-date" id="detailDate"></div>
+  <div class="detail-rule"></div>
+  <h3>Description et consignes</h3>
+  <div id="detailDescription" class="detail-description"></div>
+  <div class="detail-actions"><button type="button" class="secondary" id="detailEdit">✏️ Modifier ce devoir</button><button type="button" class="danger" id="detailDelete">Supprimer</button></div>
+ </article>
+</div>
+<p class="footer">Tes devoirs sont enregistrés automatiquement sur cet appareil. Pense à garder le même navigateur.</p>
+</main>
+<script>
+(() => {
+const KEY='cahierTextesDevoirs_v1';
+const $=id=>document.getElementById(id);
+let tasks=[];
+try { tasks=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(tasks)) tasks=[]; } catch(e) { tasks=[]; }
+let editingId=null, showAll=false, detailId=null;
+const today=new Date();
+const iso=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+$('dueDate').value=iso(today); $('filterDate').value=iso(today);
+function persist(){
+ try { localStorage.setItem(KEY,JSON.stringify(tasks)); return true; }
+ catch(e) { alert("Impossible d'enregistrer les devoirs dans ce navigateur. Vérifie l'espace disponible ou ouvre le fichier dans un navigateur classique."); return false; }
+}
+function niceDate(s){return s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(which){
+ const add=which==='add';
+ $('addPanel').hidden=!add; $('findPanel').hidden=add;
+ $('tabAdd').classList.toggle('active',add); $('tabFind').classList.toggle('active',!add);
+}
+$('tabAdd').addEventListener('click',()=>showTab('add'));
+$('tabFind').addEventListener('click',()=>{showTab('find');render()});
+function resetForm(){
+ editingId=null; $('homeworkForm').reset();
+ document.querySelectorAll('#subjects input').forEach(x=>x.checked=false);
+ $('dueDate').value=$('filterDate').value||iso(today);
+ $('formTitle').textContent='➕ Ajouter un devoir';
+ $('saveBtn').textContent='Enregistrer le devoir';
+ $('cancelEdit').style.display='none';
+}
+$('homeworkForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const selected=[...document.querySelectorAll('#subjects input:checked')].map(x=>x.value);
+ const title=$('title').value.trim(), date=$('dueDate').value;
+ if(!selected.length){alert('Choisis au moins une matière.');return}
+ if(!title){alert('Écris ce qu’il faut faire.');$('title').focus();return}
+ if(!date){alert('Choisis la date du devoir.');return}
+ const item={subjects:selected,subject:selected.join(', '),title,details:$('details').value.trim(),date,done:false};
+ if(editingId){
+  const old=tasks.find(t=>t.id===editingId);
+  if(old){item.done=old.done;Object.assign(old,item)}
+ } else {
+  tasks.push({...item,id:Date.now().toString()+Math.random().toString(16).slice(2)});
+ }
+ if(!persist())return;
+ $('filterDate').value=date; showAll=false; resetForm(); render(); showTab('find');
+});
+$('cancelEdit').addEventListener('click',resetForm);
+function editTask(id){
+ const t=tasks.find(x=>x.id===id); if(!t)return;
+ editingId=id;
+ const chosen=t.subjects||String(t.subject||'').split(', ');
+ document.querySelectorAll('#subjects input').forEach(x=>x.checked=chosen.includes(x.value));
+ $('title').value=t.title||''; $('details').value=t.details||''; $('dueDate').value=t.date||iso(today);
+ $('formTitle').textContent='✏️ Modifier le devoir'; $('saveBtn').textContent='Enregistrer les changements';
+ $('cancelEdit').style.display='block'; showTab('add'); window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;persist();render()}}
+function deleteTask(id){if(confirm('Supprimer ce devoir ?')){tasks=tasks.filter(x=>x.id!==id);persist();$('detailOverlay').hidden=true;render()}}
+function openDetail(id){
+ const t=tasks.find(x=>x.id===id); if(!t)return; detailId=id;
+ const subjects=t.subjects||[t.subject||''];
+ $('detailSubjects').innerHTML=subjects.map(x=>`<span>${esc(x)}</span>`).join('');
+ $('detailTitle').textContent=t.title||'Devoir sans titre';
+ $('detailDate').textContent='À faire pour le '+niceDate(t.date);
+ $('detailDescription').textContent=t.details||'Aucune description supplémentaire.';
+ $('detailOverlay').hidden=false;
+}
+$('closeDetail').addEventListener('click',()=>$('detailOverlay').hidden=true);
+$('detailOverlay').addEventListener('click',e=>{if(e.target===$('detailOverlay'))$('detailOverlay').hidden=true});
+$('detailEdit').addEventListener('click',()=>{if(detailId){const id=detailId;$('detailOverlay').hidden=true;editTask(id)}});
+$('detailDelete').addEventListener('click',()=>{if(detailId)deleteTask(detailId)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('detailOverlay').hidden=true});
+function render(){
+ const q=$('search').value.toLocaleLowerCase('fr'); const date=$('filterDate').value;
+ const filtered=tasks.filter(t=>(showAll||t.date===date)&&(!q||((t.subjects||[t.subject||'']).join(' ')+' '+t.title+' '+t.details).toLocaleLowerCase('fr').includes(q)));
+ filtered.sort((a,b)=>a.date.localeCompare(b.date)||Number(a.done)-Number(b.done));
+ $('totalCount').textContent=filtered.length; $('todoCount').textContent=filtered.filter(t=>!t.done).length; $('doneCount').textContent=filtered.filter(t=>t.done).length;
+ $('dayTitle').textContent=showAll?'Tous les devoirs':(date?niceDate(date):'Les devoirs');
+ $('dayHint').textContent=showAll?'Voici tous les devoirs enregistrés, classés par date.':'Voici la feuille des devoirs à faire pour cette journée.';
+ const list=$('list'); list.innerHTML='';
+ if(!filtered.length){list.innerHTML='<div class="empty"><div class="emoji">📖</div><strong>Aucun devoir trouvé</strong><div style="font-size:13px;margin-top:6px">Ajoute un devoir ou essaie une autre date/recherche.</div></div>';return}
+ filtered.forEach(t=>{
+  const el=document.createElement('article'); el.className='homework'+(t.done?' done':'');
+  const subjects=t.subjects||[t.subject||''];
+  el.innerHTML=`<input class="check" type="checkbox" ${t.done?'checked':''} aria-label="Devoir terminé"><div class="hwbody"><span class="subject">${esc(subjects.join(' + '))}</span><p class="hwtitle">${esc(t.title)}</p>${t.details?`<div class="hwdesc">${esc(t.details)}</div>`:''}<div class="hwfoot"><span class="${t.done?'status':''}">${t.done?'✓ Terminé':(showAll?niceDate(t.date):'À faire')}</span><div class="actions"><button type="button" class="secondary small edit">Modifier</button><button type="button" class="danger small delete">Supprimer</button></div></div></div>`;
+  el.querySelector('.check').addEventListener('change',()=>toggleTask(t.id));
+  el.querySelector('.edit').addEventListener('click',()=>editTask(t.id));
+  el.querySelector('.delete').addEventListener('click',()=>deleteTask(t.id));
+  el.addEventListener('click',e=>{if(e.target.closest('button,input'))return;openDetail(t.id)});
+  list.appendChild(el);
+ });
+}
+$('filterDate').addEventListener('change',()=>{showAll=false;render()});
+$('search').addEventListener('input',render);
+$('allBtn').addEventListener('click',()=>{showAll=true;render()});
+$('todayBtn').addEventListener('click',()=>{$('filterDate').value=iso(today);showAll=false;render()});
+showTab('add'); render();
+})();
+</script>
+</body>
+</html>
